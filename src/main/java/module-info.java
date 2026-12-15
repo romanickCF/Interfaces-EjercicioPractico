@@ -1,6 +1,7 @@
 module org.example.interfacesejerciciopractico {
     requires javafx.controls;
     requires javafx.fxml;
+    requires static lombok;
 
     opens org.example.interfacesejerciciopractico to javafx.fxml;
     exports org.example.interfacesejerciciopractico;
