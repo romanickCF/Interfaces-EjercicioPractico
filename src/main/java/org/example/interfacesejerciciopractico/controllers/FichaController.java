@@ -2,6 +2,7 @@ package org.example.interfacesejerciciopractico.controllers;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.SortedList;
 import javafx.event.ActionEvent;
@@ -31,12 +32,12 @@ import java.util.List;
 import java.util.ResourceBundle;
 
 /**
- * Controlador de la ventana de ficha de vehículo (H6 y H7).
+ * Controlador de la ventana de ficha de vehículo (H6, H7 y H8).
  * <p>
  * Muestra todos los datos del vehículo seleccionado en la ventana principal y
  * su historial de reparaciones (fecha, motivo e importe), de la más reciente
  * a la más antigua. Permite registrar una reparación nueva, que aparece en el
- * historial al momento.
+ * historial al momento, y muestra el número de reparaciones y su coste total.
  * </p>
  */
 public class FichaController implements Initializable {
@@ -79,6 +80,14 @@ public class FichaController implements Initializable {
     /** Columna con el importe de la reparación. */
     @FXML
     private TableColumn<Reparacion, String> cImporte;
+
+    /** Etiqueta con el número de reparaciones del vehículo. */
+    @FXML
+    private Label lblNumReparaciones;
+
+    /** Etiqueta con el coste total de las reparaciones del vehículo. */
+    @FXML
+    private Label lblCosteTotal;
 
     /** Selector de la fecha de la nueva reparación. */
     @FXML
@@ -141,6 +150,9 @@ public class FichaController implements Initializable {
                 Comparator.comparing(Reparacion::getFecha).reversed()));
         configurarFormularioReparacion();
 
+        reparaciones.addListener((ListChangeListener<Reparacion>) change -> actualizarTotales());
+        actualizarTotales();
+
         Long id = (Long) AppContext.getInstance().get("vehiculoId");
         vehiculo = id == null ? null : vehiculoDAO.findById(id).orElse(null);
         if (vehiculo == null) {
@@ -157,6 +169,19 @@ public class FichaController implements Initializable {
         lblTelefono.setText(vehiculo.getTelefono() == null ? SIN_DATO : vehiculo.getTelefono());
 
         reparaciones.setAll(vehiculo.getReparaciones());
+    }
+
+    /**
+     * Recalcula el número de reparaciones y el coste total del vehículo a
+     * partir de las reparaciones que se muestran en el historial.
+     */
+    private void actualizarTotales() {
+        BigDecimal total = reparaciones.stream()
+                .map(Reparacion::getImporte)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        lblNumReparaciones.setText("Reparaciones: " + reparaciones.size());
+        lblCosteTotal.setText("Coste total: " + Formatos.EUROS.format(total));
     }
 
     /**

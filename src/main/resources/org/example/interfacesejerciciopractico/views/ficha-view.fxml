@@ -53,6 +53,12 @@
                         <Label text="Este vehículo no tiene reparaciones" />
                     </placeholder>
                 </TableView>
+                <HBox alignment="CENTER_LEFT" spacing="25.0" styleClass="resumen">
+                    <children>
+                        <Label fx:id="lblNumReparaciones" />
+                        <Label fx:id="lblCosteTotal" styleClass="resumen-total" />
+                    </children>
+                </HBox>
                 <Label styleClass="subtitulo" text="Registrar reparación" />
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
                     <children>
