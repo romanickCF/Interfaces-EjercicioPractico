@@ -19,7 +19,7 @@
     -fx-text-fill: #1F3A5F;
 }
 
-/* ----- Cabecera (logo, nombre del taller y del alumno) ----- */
+/* ----- Cabecera (logo y nombre del taller) ----- */
 .cabecera {
     -fx-background-color: #1F3A5F;
     -fx-padding: 10 20 10 20;
@@ -30,8 +30,13 @@
     -fx-text-fill: white;
 }
 
-.cabecera .subtitulo {
-    -fx-text-fill: #F5B700;
+/* ----- Pie (nombre del alumno, discreto) ----- */
+.pie {
+    -fx-padding: 4 20 6 20;
+}
+
+.pie .label {
+    -fx-text-fill: #8A94A3;
 }
 
 /* ----- Botones ----- */

@@ -52,4 +52,7 @@
             </padding>
         </VBox>
     </center>
+    <bottom>
+        <fx:include source="footer-view.fxml" />
+    </bottom>
 </BorderPane>
