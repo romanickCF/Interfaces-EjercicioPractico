@@ -2,6 +2,7 @@ package org.example.interfacesejerciciopractico.controllers;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
+import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.event.ActionEvent;
@@ -12,14 +13,19 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import org.example.interfacesejerciciopractico.data.DAO;
+import org.example.interfacesejerciciopractico.models.Reparacion;
 import org.example.interfacesejerciciopractico.models.TipoVehiculo;
 import org.example.interfacesejerciciopractico.models.Vehiculo;
 
+import java.math.BigDecimal;
 import java.net.URL;
+import java.text.NumberFormat;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
@@ -29,6 +35,8 @@ import java.util.ResourceBundle;
  * Muestra en una tabla el listado de vehículos del taller con su matrícula,
  * tipo y propietario (H1), permite buscarlos por matrícula y filtrarlos por
  * tipo (H2) y dar de baja el vehículo seleccionado previa confirmación (H3).
+ * Además muestra siempre un resumen con el número de vehículos de cada tipo y
+ * el total facturado por el taller (H4).
  * </p>
  */
 public class MainController implements Initializable {
@@ -61,6 +69,22 @@ public class MainController implements Initializable {
     @FXML
     private Button btnEliminar;
 
+    /** Etiqueta con el número de turismos. */
+    @FXML
+    private Label lblTurismos;
+
+    /** Etiqueta con el número de furgonetas. */
+    @FXML
+    private Label lblFurgonetas;
+
+    /** Etiqueta con el número de motos. */
+    @FXML
+    private Label lblMotos;
+
+    /** Etiqueta con el total facturado por el taller. */
+    @FXML
+    private Label lblTotal;
+
     /** DAO utilizado para obtener los vehículos. */
     private final DAO<Vehiculo> vehiculoDAO;
 
@@ -69,6 +93,9 @@ public class MainController implements Initializable {
 
     /** Vista filtrada de {@link #vehiculos} que se muestra en la tabla. */
     private final FilteredList<Vehiculo> vehiculosFiltrados = new FilteredList<>(vehiculos);
+
+    /** Formato de moneda en euros con el estilo español (1.234,50 €). */
+    private static final NumberFormat FORMATO_EUROS = NumberFormat.getCurrencyInstance(Locale.of("es", "ES"));
 
     /** Opción del selector de tipo que muestra todos los vehículos. */
     private static final String TODOS = "Todos";
@@ -114,6 +141,41 @@ public class MainController implements Initializable {
         comboTipo.valueProperty().addListener((obs, oldTipo, newTipo) -> aplicarFiltro());
 
         btnEliminar.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
+
+        vehiculos.addListener((ListChangeListener<Vehiculo>) change -> actualizarResumen());
+        actualizarResumen();
+    }
+
+    /**
+     * Recalcula el resumen del taller: número de vehículos de cada tipo y
+     * total facturado (suma de los importes de todas las reparaciones).
+     * <p>
+     * Se calcula sobre todos los vehículos, no sobre los filtrados, para que
+     * la búsqueda no altere la visión del negocio.
+     * </p>
+     */
+    private void actualizarResumen() {
+        lblTurismos.setText("Turismos: " + contarPorTipo(TipoVehiculo.TURISMO));
+        lblFurgonetas.setText("Furgonetas: " + contarPorTipo(TipoVehiculo.FURGONETA));
+        lblMotos.setText("Motos: " + contarPorTipo(TipoVehiculo.MOTO));
+
+        BigDecimal total = vehiculos.stream()
+                .flatMap(vehiculo -> vehiculo.getReparaciones().stream())
+                .map(Reparacion::getImporte)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        lblTotal.setText("Total facturado: " + FORMATO_EUROS.format(total));
+    }
+
+    /**
+     * Cuenta cuántos vehículos hay del tipo indicado.
+     *
+     * @param tipo tipo de vehículo que se quiere contar
+     * @return número de vehículos de ese tipo
+     */
+    private long contarPorTipo(TipoVehiculo tipo) {
+        return vehiculos.stream()
+                .filter(vehiculo -> vehiculo.getTipo() == tipo)
+                .count();
     }
 
     /**

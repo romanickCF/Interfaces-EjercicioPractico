@@ -19,6 +19,14 @@
         <VBox spacing="10.0">
             <children>
                 <Label styleClass="subtitulo" text="Listado de vehículos" />
+                <HBox alignment="CENTER_LEFT" spacing="25.0" styleClass="resumen">
+                    <children>
+                        <Label fx:id="lblTurismos" />
+                        <Label fx:id="lblFurgonetas" />
+                        <Label fx:id="lblMotos" />
+                        <Label fx:id="lblTotal" styleClass="resumen-total" />
+                    </children>
+                </HBox>
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
                     <children>
                         <Label text="Buscar:" />

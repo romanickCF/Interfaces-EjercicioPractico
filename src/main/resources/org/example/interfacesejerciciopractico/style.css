@@ -78,6 +78,22 @@
     -fx-fill: #1F3A5F;
 }
 
+/* ----- Resumen del taller (ventana principal) ----- */
+.resumen {
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent transparent #F5B700;
+    -fx-border-width: 0 0 0 5;
+    -fx-padding: 10 15 10 15;
+}
+
+.resumen .label {
+    -fx-text-fill: #1F3A5F;
+}
+
+.resumen-total {
+    -fx-font-weight: bold;
+}
+
 /* ----- Mensajes de validación ----- */
 .error {
     -fx-text-fill: #B00020;
