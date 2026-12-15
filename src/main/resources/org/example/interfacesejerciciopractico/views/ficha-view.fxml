@@ -2,9 +2,11 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
@@ -51,6 +53,16 @@
                         <Label text="Este vehículo no tiene reparaciones" />
                     </placeholder>
                 </TableView>
+                <Label styleClass="subtitulo" text="Registrar reparación" />
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <children>
+                        <DatePicker fx:id="dpFechaReparacion" prefWidth="150.0" />
+                        <TextField fx:id="txtMotivo" promptText="Motivo, p. ej. Cambio de frenos" HBox.hgrow="ALWAYS" />
+                        <TextField fx:id="txtImporte" prefWidth="130.0" promptText="Importe en €" />
+                        <Button fx:id="btnAnadir" defaultButton="true" mnemonicParsing="false" onAction="#anadirReparacion" styleClass="boton-destacado" text="Añadir reparación" />
+                    </children>
+                </HBox>
+                <Label fx:id="lblErrorReparacion" styleClass="error" wrapText="true" />
                 <HBox alignment="CENTER_RIGHT" spacing="10.0">
                     <children>
                         <Button cancelButton="true" mnemonicParsing="false" onAction="#volver" styleClass="boton-principal" text="Volver" />

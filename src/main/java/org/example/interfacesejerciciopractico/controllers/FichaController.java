@@ -7,9 +7,14 @@ import javafx.collections.transformation.SortedList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.control.Button;
+import javafx.scene.control.DateCell;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 import org.example.interfacesejerciciopractico.common.AppContext;
 import org.example.interfacesejerciciopractico.common.Formatos;
 import org.example.interfacesejerciciopractico.common.SceneNavigator;
@@ -17,16 +22,21 @@ import org.example.interfacesejerciciopractico.data.DAO;
 import org.example.interfacesejerciciopractico.models.Reparacion;
 import org.example.interfacesejerciciopractico.models.Vehiculo;
 
+import java.math.BigDecimal;
 import java.net.URL;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 import java.util.ResourceBundle;
 
 /**
- * Controlador de la ventana de ficha de vehículo (H6).
+ * Controlador de la ventana de ficha de vehículo (H6 y H7).
  * <p>
  * Muestra todos los datos del vehículo seleccionado en la ventana principal y
  * su historial de reparaciones (fecha, motivo e importe), de la más reciente
- * a la más antigua.
+ * a la más antigua. Permite registrar una reparación nueva, que aparece en el
+ * historial al momento.
  * </p>
  */
 public class FichaController implements Initializable {
@@ -70,6 +80,26 @@ public class FichaController implements Initializable {
     @FXML
     private TableColumn<Reparacion, String> cImporte;
 
+    /** Selector de la fecha de la nueva reparación. */
+    @FXML
+    private DatePicker dpFechaReparacion;
+
+    /** Campo de texto con el motivo de la nueva reparación. */
+    @FXML
+    private TextField txtMotivo;
+
+    /** Campo de texto con el importe de la nueva reparación. */
+    @FXML
+    private TextField txtImporte;
+
+    /** Botón para añadir la nueva reparación. */
+    @FXML
+    private Button btnAnadir;
+
+    /** Etiqueta donde se muestran los errores al registrar una reparación. */
+    @FXML
+    private Label lblErrorReparacion;
+
     /** DAO utilizado para obtener el vehículo. */
     private final DAO<Vehiculo> vehiculoDAO;
 
@@ -109,11 +139,13 @@ public class FichaController implements Initializable {
 
         tablaReparaciones.setItems(new SortedList<>(reparaciones,
                 Comparator.comparing(Reparacion::getFecha).reversed()));
+        configurarFormularioReparacion();
 
         Long id = (Long) AppContext.getInstance().get("vehiculoId");
         vehiculo = id == null ? null : vehiculoDAO.findById(id).orElse(null);
         if (vehiculo == null) {
             lblMatricula.setText("Vehículo no encontrado");
+            btnAnadir.setDisable(true);
             return;
         }
 
@@ -125,6 +157,98 @@ public class FichaController implements Initializable {
         lblTelefono.setText(vehiculo.getTelefono() == null ? SIN_DATO : vehiculo.getTelefono());
 
         reparaciones.setAll(vehiculo.getReparaciones());
+    }
+
+    /**
+     * Prepara el formulario de nueva reparación con restricciones de entrada:
+     * la fecha es hoy por defecto y no admite fechas futuras, el motivo tiene
+     * como máximo 60 caracteres y el importe solo admite números con hasta dos
+     * decimales (separados por coma o punto).
+     */
+    private void configurarFormularioReparacion() {
+        dpFechaReparacion.setValue(LocalDate.now());
+        dpFechaReparacion.setEditable(false);
+        dpFechaReparacion.setDayCellFactory(picker -> new DateCell() {
+            @Override
+            public void updateItem(LocalDate fecha, boolean empty) {
+                super.updateItem(fecha, empty);
+                setDisable(empty || fecha.isAfter(LocalDate.now()));
+            }
+        });
+
+        txtMotivo.setTextFormatter(new TextFormatter<String>(change ->
+                change.getControlNewText().length() <= 60 ? change : null));
+
+        txtImporte.setTextFormatter(new TextFormatter<String>(change ->
+                change.getControlNewText().matches("\\d{0,6}([.,]\\d{0,2})?") ? change : null));
+    }
+
+    /**
+     * Registra una reparación nueva para el vehículo de la ficha.
+     * <p>
+     * Si los datos son correctos, la añade al vehículo, la guarda mediante el
+     * DAO, la muestra en el historial al momento y limpia el formulario. Si
+     * hay errores, los muestra todos juntos y no guarda nada.
+     * </p>
+     *
+     * @param actionEvent evento de acción generado al pulsar el botón añadir
+     */
+    @FXML
+    public void anadirReparacion(ActionEvent actionEvent) {
+        List<String> errores = validarReparacion();
+        if (!errores.isEmpty()) {
+            lblErrorReparacion.setText(String.join("\n", errores));
+            return;
+        }
+
+        Reparacion reparacion = new Reparacion(
+                dpFechaReparacion.getValue(),
+                txtMotivo.getText().trim(),
+                leerImporte());
+
+        vehiculo.addReparacion(reparacion);
+        vehiculoDAO.update(vehiculo);
+        reparaciones.add(reparacion);
+
+        lblErrorReparacion.setText("");
+        txtMotivo.clear();
+        txtImporte.clear();
+        dpFechaReparacion.setValue(LocalDate.now());
+    }
+
+    /**
+     * Comprueba que la fecha, el motivo y el importe de la nueva reparación
+     * sean válidos.
+     *
+     * @return lista con los mensajes de error; vacía si los datos son correctos
+     */
+    private List<String> validarReparacion() {
+        List<String> errores = new ArrayList<>();
+        if (dpFechaReparacion.getValue() == null) {
+            errores.add("La fecha es obligatoria.");
+        }
+        if (txtMotivo.getText().isBlank()) {
+            errores.add("El motivo es obligatorio.");
+        }
+        BigDecimal importe = leerImporte();
+        if (importe == null || importe.compareTo(BigDecimal.ZERO) <= 0) {
+            errores.add("El importe es obligatorio y debe ser mayor que 0.");
+        }
+        return errores;
+    }
+
+    /**
+     * Convierte el texto del importe en un {@link BigDecimal}, aceptando la
+     * coma como separador decimal.
+     *
+     * @return el importe, o {@code null} si el campo está vacío o incompleto
+     */
+    private BigDecimal leerImporte() {
+        String texto = txtImporte.getText().replace(',', '.');
+        if (texto.isEmpty() || texto.equals(".")) {
+            return null;
+        }
+        return new BigDecimal(texto);
     }
 
     /**
