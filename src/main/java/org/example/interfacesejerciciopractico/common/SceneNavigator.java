@@ -62,7 +62,7 @@ public class SceneNavigator {
 
         fxmlLoader.setControllerFactory(type -> {
             switch (fxml) {
-                case "main-view.fxml": return new MainController();
+                case "main-view.fxml": return new MainController(vehiculoDAO);
             }
             throw new IllegalArgumentException("Vista no soportada: " + fxml);
         });
