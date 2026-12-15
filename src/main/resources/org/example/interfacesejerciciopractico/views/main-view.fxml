@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.VBox?>
 
@@ -15,6 +18,14 @@
         <VBox spacing="10.0">
             <children>
                 <Label styleClass="subtitulo" text="Listado de vehículos" />
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <children>
+                        <Label text="Buscar:" />
+                        <TextField fx:id="txtBuscar" promptText="Escribe parte de la matrícula" HBox.hgrow="ALWAYS" />
+                        <Label text="Tipo:" />
+                        <ComboBox fx:id="comboTipo" prefWidth="150.0" />
+                    </children>
+                </HBox>
                 <TableView fx:id="table" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="cMatricula" text="Matrícula" />
@@ -25,7 +36,7 @@
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
                     </columnResizePolicy>
                     <placeholder>
-                        <Label text="No hay vehículos registrados" />
+                        <Label text="No hay vehículos que coincidan con la búsqueda" />
                     </placeholder>
                 </TableView>
             </children>

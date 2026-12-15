@@ -3,11 +3,15 @@ package org.example.interfacesejerciciopractico.controllers;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
 import org.example.interfacesejerciciopractico.data.DAO;
+import org.example.interfacesejerciciopractico.models.TipoVehiculo;
 import org.example.interfacesejerciciopractico.models.Vehiculo;
 
 import java.net.URL;
@@ -17,7 +21,8 @@ import java.util.ResourceBundle;
  * Controlador de la ventana principal.
  * <p>
  * Muestra en una tabla el listado de vehículos del taller con su matrícula,
- * tipo y propietario (H1).
+ * tipo y propietario (H1) y permite buscarlos por matrícula y filtrarlos por
+ * tipo (H2).
  * </p>
  */
 public class MainController implements Initializable {
@@ -38,11 +43,25 @@ public class MainController implements Initializable {
     @FXML
     private TableColumn<Vehiculo, String> cPropietario;
 
+    /** Campo de búsqueda por parte de la matrícula. */
+    @FXML
+    private TextField txtBuscar;
+
+    /** Selector para filtrar por tipo de vehículo. */
+    @FXML
+    private ComboBox<String> comboTipo;
+
     /** DAO utilizado para obtener los vehículos. */
     private final DAO<Vehiculo> vehiculoDAO;
 
     /** Lista observable con los vehículos que se muestran en la tabla. */
     private final ObservableList<Vehiculo> vehiculos = FXCollections.observableArrayList();
+
+    /** Vista filtrada de {@link #vehiculos} que se muestra en la tabla. */
+    private final FilteredList<Vehiculo> vehiculosFiltrados = new FilteredList<>(vehiculos);
+
+    /** Opción del selector de tipo que muestra todos los vehículos. */
+    private static final String TODOS = "Todos";
 
     /**
      * Crea el controlador inyectando el DAO de vehículos.
@@ -56,8 +75,9 @@ public class MainController implements Initializable {
     /**
      * Se invoca automáticamente después de cargar el FXML.
      * <p>
-     * Configura las columnas de la tabla y carga en ella todos los vehículos
-     * del DAO.
+     * Configura las columnas de la tabla, carga en ella todos los vehículos
+     * del DAO y prepara la búsqueda y el filtro por tipo para que la tabla se
+     * actualice al momento mientras el usuario escribe o elige un tipo.
      * </p>
      *
      * @param location  ubicación usada para resolver rutas relativas, o
@@ -72,6 +92,34 @@ public class MainController implements Initializable {
         cPropietario.setCellValueFactory(row -> new SimpleStringProperty(row.getValue().getPropietario()));
 
         vehiculos.setAll(vehiculoDAO.findAll());
-        table.setItems(vehiculos);
+        table.setItems(vehiculosFiltrados);
+
+        comboTipo.getItems().add(TODOS);
+        for (TipoVehiculo tipo : TipoVehiculo.values()) {
+            comboTipo.getItems().add(tipo.toString());
+        }
+        comboTipo.getSelectionModel().selectFirst();
+
+        txtBuscar.textProperty().addListener((obs, oldText, newText) -> aplicarFiltro());
+        comboTipo.valueProperty().addListener((obs, oldTipo, newTipo) -> aplicarFiltro());
+    }
+
+    /**
+     * Aplica a la tabla la búsqueda por matrícula y el filtro por tipo.
+     * <p>
+     * La búsqueda no distingue mayúsculas ni minúsculas, ignora los espacios
+     * de los extremos y encuentra cualquier matrícula que contenga el texto
+     * escrito.
+     * </p>
+     */
+    private void aplicarFiltro() {
+        String texto = txtBuscar.getText().trim().toLowerCase();
+        String tipo = comboTipo.getValue();
+
+        vehiculosFiltrados.setPredicate(vehiculo -> {
+            boolean coincideMatricula = vehiculo.getMatricula().toLowerCase().contains(texto);
+            boolean coincideTipo = TODOS.equals(tipo) || vehiculo.getTipo().toString().equals(tipo);
+            return coincideMatricula && coincideTipo;
+        });
     }
 }
