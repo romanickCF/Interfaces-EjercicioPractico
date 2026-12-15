@@ -5,6 +5,8 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import org.example.interfacesejerciciopractico.TallerApp;
 import org.example.interfacesejerciciopractico.controllers.MainController;
+import org.example.interfacesejerciciopractico.data.DAO;
+import org.example.interfacesejerciciopractico.models.Vehiculo;
 
 import java.io.IOException;
 
@@ -21,6 +23,18 @@ public class SceneNavigator {
 
     /** Escenario principal de la aplicación sobre el que se muestran las escenas. */
     private static Stage stage;
+
+    /** DAO de vehículos compartido que se inyecta en los controladores. */
+    private static DAO<Vehiculo> vehiculoDAO;
+
+    /**
+     * Registra el DAO de vehículos que se inyectará en los controladores.
+     *
+     * @param vehiculoDAO DAO de vehículos que usarán las vistas
+     */
+    public static void setDAO(DAO<Vehiculo> vehiculoDAO) {
+        SceneNavigator.vehiculoDAO = vehiculoDAO;
+    }
 
     /**
      * Registra el escenario que se utilizará en las siguientes navegaciones.
