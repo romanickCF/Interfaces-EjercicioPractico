@@ -15,8 +15,11 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import org.example.interfacesejerciciopractico.common.AppContext;
+import org.example.interfacesejerciciopractico.common.Formatos;
 import org.example.interfacesejerciciopractico.common.SceneNavigator;
 import org.example.interfacesejerciciopractico.data.DAO;
 import org.example.interfacesejerciciopractico.models.Reparacion;
@@ -25,8 +28,6 @@ import org.example.interfacesejerciciopractico.models.Vehiculo;
 
 import java.math.BigDecimal;
 import java.net.URL;
-import java.text.NumberFormat;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
@@ -38,7 +39,7 @@ import java.util.ResourceBundle;
  * tipo (H2) y dar de baja el vehículo seleccionado previa confirmación (H3).
  * Además muestra siempre un resumen con el número de vehículos de cada tipo y
  * el total facturado por el taller (H4). Desde ella se abre la ventana de alta
- * de vehículo (H5).
+ * de vehículo (H5) y la ficha del vehículo seleccionado (H6).
  * </p>
  */
 public class MainController implements Initializable {
@@ -66,6 +67,10 @@ public class MainController implements Initializable {
     /** Selector para filtrar por tipo de vehículo. */
     @FXML
     private ComboBox<String> comboTipo;
+
+    /** Botón para abrir la ficha del vehículo seleccionado. */
+    @FXML
+    private Button btnFicha;
 
     /** Botón para dar de baja el vehículo seleccionado. */
     @FXML
@@ -95,9 +100,6 @@ public class MainController implements Initializable {
 
     /** Vista filtrada de {@link #vehiculos} que se muestra en la tabla. */
     private final FilteredList<Vehiculo> vehiculosFiltrados = new FilteredList<>(vehiculos);
-
-    /** Formato de moneda en euros con el estilo español (1.234,50 €). */
-    private static final NumberFormat FORMATO_EUROS = NumberFormat.getCurrencyInstance(Locale.of("es", "ES"));
 
     /** Opción del selector de tipo que muestra todos los vehículos. */
     private static final String TODOS = "Todos";
@@ -143,6 +145,17 @@ public class MainController implements Initializable {
         comboTipo.valueProperty().addListener((obs, oldTipo, newTipo) -> aplicarFiltro());
 
         btnEliminar.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
+        btnFicha.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
+
+        table.setRowFactory(tabla -> {
+            TableRow<Vehiculo> fila = new TableRow<>();
+            fila.setOnMouseClicked(event -> {
+                if (event.getClickCount() == 2 && !fila.isEmpty()) {
+                    abrirFicha(fila.getItem());
+                }
+            });
+            return fila;
+        });
 
         vehiculos.addListener((ListChangeListener<Vehiculo>) change -> actualizarResumen());
         actualizarResumen();
@@ -165,7 +178,7 @@ public class MainController implements Initializable {
                 .flatMap(vehiculo -> vehiculo.getReparaciones().stream())
                 .map(Reparacion::getImporte)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        lblTotal.setText("Total facturado: " + FORMATO_EUROS.format(total));
+        lblTotal.setText("Total facturado: " + Formatos.EUROS.format(total));
     }
 
     /**
@@ -244,5 +257,28 @@ public class MainController implements Initializable {
     @FXML
     public void nuevoVehiculo(ActionEvent actionEvent) {
         SceneNavigator.navigateToInjection("alta-view.fxml", "Taller AutoPlus - Alta de vehículo");
+    }
+
+    /**
+     * Abre la ficha del vehículo seleccionado en la tabla.
+     *
+     * @param actionEvent evento de acción generado al pulsar el botón ver ficha
+     */
+    @FXML
+    public void verFicha(ActionEvent actionEvent) {
+        Vehiculo vehiculo = table.getSelectionModel().getSelectedItem();
+        if (vehiculo != null) {
+            abrirFicha(vehiculo);
+        }
+    }
+
+    /**
+     * Guarda el id del vehículo en el {@link AppContext} y navega a su ficha.
+     *
+     * @param vehiculo vehículo cuya ficha se quiere abrir
+     */
+    private void abrirFicha(Vehiculo vehiculo) {
+        AppContext.getInstance().put("vehiculoId", vehiculo.getId());
+        SceneNavigator.navigateToInjection("ficha-view.fxml", "Taller AutoPlus - Ficha de vehículo");
     }
 }

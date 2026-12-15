@@ -5,6 +5,7 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import org.example.interfacesejerciciopractico.TallerApp;
 import org.example.interfacesejerciciopractico.controllers.AltaController;
+import org.example.interfacesejerciciopractico.controllers.FichaController;
 import org.example.interfacesejerciciopractico.controllers.MainController;
 import org.example.interfacesejerciciopractico.data.DAO;
 import org.example.interfacesejerciciopractico.models.Vehiculo;
@@ -65,6 +66,7 @@ public class SceneNavigator {
             switch (fxml) {
                 case "main-view.fxml": return new MainController(vehiculoDAO);
                 case "alta-view.fxml": return new AltaController(vehiculoDAO);
+                case "ficha-view.fxml": return new FichaController(vehiculoDAO);
             }
             throw new IllegalArgumentException("Vista no soportada: " + fxml);
         });

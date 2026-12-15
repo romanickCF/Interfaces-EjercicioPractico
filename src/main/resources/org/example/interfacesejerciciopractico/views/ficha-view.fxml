@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane prefHeight="600.0" prefWidth="900.0" stylesheets="@../style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.interfacesejerciciopractico.controllers.FichaController">
+    <top>
+        <fx:include source="header-view.fxml" />
+    </top>
+    <center>
+        <VBox spacing="12.0">
+            <children>
+                <Label styleClass="subtitulo" text="Ficha del vehículo" />
+                <GridPane hgap="15.0" vgap="8.0" styleClass="resumen">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="190.0" />
+                        <ColumnConstraints />
+                    </columnConstraints>
+                    <children>
+                        <Label styleClass="resumen-total" text="Matrícula" GridPane.rowIndex="0" />
+                        <Label fx:id="lblMatricula" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                        <Label styleClass="resumen-total" text="Tipo" GridPane.rowIndex="1" />
+                        <Label fx:id="lblTipo" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                        <Label styleClass="resumen-total" text="Fecha de matriculación" GridPane.rowIndex="2" />
+                        <Label fx:id="lblFecha" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                        <Label styleClass="resumen-total" text="Propietario" GridPane.rowIndex="3" />
+                        <Label fx:id="lblPropietario" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                        <Label styleClass="resumen-total" text="Teléfono" GridPane.rowIndex="4" />
+                        <Label fx:id="lblTelefono" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                    </children>
+                </GridPane>
+                <Label styleClass="subtitulo" text="Historial de reparaciones" />
+                <TableView fx:id="tablaReparaciones" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="cFecha" sortable="false" text="Fecha" />
+                        <TableColumn fx:id="cMotivo" sortable="false" text="Motivo" />
+                        <TableColumn fx:id="cImporte" sortable="false" text="Importe" />
+                    </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                    </columnResizePolicy>
+                    <placeholder>
+                        <Label text="Este vehículo no tiene reparaciones" />
+                    </placeholder>
+                </TableView>
+                <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                    <children>
+                        <Button cancelButton="true" mnemonicParsing="false" onAction="#volver" styleClass="boton-principal" text="Volver" />
+                    </children>
+                </HBox>
+            </children>
+            <padding>
+                <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+            </padding>
+        </VBox>
+    </center>
+</BorderPane>
