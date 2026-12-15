@@ -51,6 +51,7 @@
                 <HBox alignment="CENTER_RIGHT" spacing="10.0">
                     <children>
                         <Button fx:id="btnEliminar" mnemonicParsing="false" onAction="#eliminar" styleClass="boton-principal" text="Eliminar" />
+                        <Button mnemonicParsing="false" onAction="#nuevoVehiculo" styleClass="boton-destacado" text="Nuevo vehículo" />
                     </children>
                 </HBox>
             </children>

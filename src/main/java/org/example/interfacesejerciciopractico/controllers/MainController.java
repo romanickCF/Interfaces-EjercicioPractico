@@ -17,6 +17,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import org.example.interfacesejerciciopractico.common.SceneNavigator;
 import org.example.interfacesejerciciopractico.data.DAO;
 import org.example.interfacesejerciciopractico.models.Reparacion;
 import org.example.interfacesejerciciopractico.models.TipoVehiculo;
@@ -36,7 +37,8 @@ import java.util.ResourceBundle;
  * tipo y propietario (H1), permite buscarlos por matrícula y filtrarlos por
  * tipo (H2) y dar de baja el vehículo seleccionado previa confirmación (H3).
  * Además muestra siempre un resumen con el número de vehículos de cada tipo y
- * el total facturado por el taller (H4).
+ * el total facturado por el taller (H4). Desde ella se abre la ventana de alta
+ * de vehículo (H5).
  * </p>
  */
 public class MainController implements Initializable {
@@ -232,5 +234,15 @@ public class MainController implements Initializable {
             vehiculoDAO.deleteById(vehiculo.getId());
             vehiculos.remove(vehiculo);
         }
+    }
+
+    /**
+     * Abre la ventana de alta de vehículo.
+     *
+     * @param actionEvent evento de acción generado al pulsar el botón nuevo vehículo
+     */
+    @FXML
+    public void nuevoVehiculo(ActionEvent actionEvent) {
+        SceneNavigator.navigateToInjection("alta-view.fxml", "Taller AutoPlus - Alta de vehículo");
     }
 }
