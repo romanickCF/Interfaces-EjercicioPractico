@@ -3,8 +3,11 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.BorderPane?>
 
-<BorderPane prefHeight="600.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.interfacesejerciciopractico.controllers.MainController">
+<BorderPane prefHeight="600.0" prefWidth="900.0" stylesheets="@../style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.interfacesejerciciopractico.controllers.MainController">
+    <top>
+        <fx:include source="header-view.fxml" />
+    </top>
     <center>
-        <Label text="Listado de vehículos" />
+        <Label styleClass="subtitulo" text="Listado de vehículos" />
     </center>
 </BorderPane>

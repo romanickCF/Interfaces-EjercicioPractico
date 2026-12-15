@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+
+<!-- Cabecera común: se incluye en las tres ventanas con fx:include -->
+<HBox alignment="CENTER_LEFT" styleClass="cabecera" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+    <children>
+        <ImageView fitHeight="64.0" pickOnBounds="true" preserveRatio="true">
+            <image>
+                <Image url="@../logo.png" />
+            </image>
+        </ImageView>
+        <Label styleClass="titulo" text="Taller AutoPlus" />
+        <Pane HBox.hgrow="ALWAYS" />
+        <Label styleClass="subtitulo" text="Romanick Raga" />
+    </children>
+</HBox>
