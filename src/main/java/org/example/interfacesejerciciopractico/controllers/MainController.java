@@ -4,8 +4,13 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -15,14 +20,15 @@ import org.example.interfacesejerciciopractico.models.TipoVehiculo;
 import org.example.interfacesejerciciopractico.models.Vehiculo;
 
 import java.net.URL;
+import java.util.Optional;
 import java.util.ResourceBundle;
 
 /**
  * Controlador de la ventana principal.
  * <p>
  * Muestra en una tabla el listado de vehículos del taller con su matrícula,
- * tipo y propietario (H1) y permite buscarlos por matrícula y filtrarlos por
- * tipo (H2).
+ * tipo y propietario (H1), permite buscarlos por matrícula y filtrarlos por
+ * tipo (H2) y dar de baja el vehículo seleccionado previa confirmación (H3).
  * </p>
  */
 public class MainController implements Initializable {
@@ -50,6 +56,10 @@ public class MainController implements Initializable {
     /** Selector para filtrar por tipo de vehículo. */
     @FXML
     private ComboBox<String> comboTipo;
+
+    /** Botón para dar de baja el vehículo seleccionado. */
+    @FXML
+    private Button btnEliminar;
 
     /** DAO utilizado para obtener los vehículos. */
     private final DAO<Vehiculo> vehiculoDAO;
@@ -102,6 +112,8 @@ public class MainController implements Initializable {
 
         txtBuscar.textProperty().addListener((obs, oldText, newText) -> aplicarFiltro());
         comboTipo.valueProperty().addListener((obs, oldTipo, newTipo) -> aplicarFiltro());
+
+        btnEliminar.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
     }
 
     /**
@@ -121,5 +133,42 @@ public class MainController implements Initializable {
             boolean coincideTipo = TODOS.equals(tipo) || vehiculo.getTipo().toString().equals(tipo);
             return coincideMatricula && coincideTipo;
         });
+    }
+
+    /**
+     * Da de baja el vehículo seleccionado en la tabla.
+     * <p>
+     * Antes de borrar pide confirmación al usuario. El botón por defecto del
+     * diálogo es «Cancelar», de modo que pulsar Intro no borra nada por error.
+     * Si se confirma, el vehículo se elimina del DAO y de la tabla.
+     * </p>
+     *
+     * @param actionEvent evento de acción generado al pulsar el botón eliminar
+     */
+    @FXML
+    public void eliminar(ActionEvent actionEvent) {
+        Vehiculo vehiculo = table.getSelectionModel().getSelectedItem();
+        if (vehiculo == null) {
+            return;
+        }
+
+        ButtonType btnSi = new ButtonType("Eliminar", ButtonBar.ButtonData.OK_DONE);
+        ButtonType btnNo = new ButtonType("Cancelar", ButtonBar.ButtonData.CANCEL_CLOSE);
+
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, "", btnSi, btnNo);
+        alert.initOwner(table.getScene().getWindow());
+        alert.setTitle("Baja de vehículo");
+        alert.setHeaderText("¿Eliminar el vehículo " + vehiculo.getMatricula() + "?");
+        alert.setContentText("Propietario: " + vehiculo.getPropietario()
+                + "\nSe borrarán también sus " + vehiculo.getReparaciones().size()
+                + " reparaciones. Esta acción no se puede deshacer.");
+        ((Button) alert.getDialogPane().lookupButton(btnSi)).setDefaultButton(false);
+        ((Button) alert.getDialogPane().lookupButton(btnNo)).setDefaultButton(true);
+
+        Optional<ButtonType> respuesta = alert.showAndWait();
+        if (respuesta.isPresent() && respuesta.get() == btnSi) {
+            vehiculoDAO.deleteById(vehiculo.getId());
+            vehiculos.remove(vehiculo);
+        }
     }
 }
