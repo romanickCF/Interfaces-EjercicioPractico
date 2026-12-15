@@ -11,6 +11,7 @@
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane prefHeight="600.0" prefWidth="900.0" stylesheets="@../style.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.interfacesejerciciopractico.controllers.FichaController">
@@ -18,29 +19,38 @@
         <fx:include source="header-view.fxml" />
     </top>
     <center>
-        <VBox spacing="12.0">
+        <VBox spacing="10.0">
             <children>
                 <Label styleClass="subtitulo" text="Ficha del vehículo" />
                 <GridPane hgap="15.0" vgap="8.0" styleClass="resumen">
                     <columnConstraints>
+                        <ColumnConstraints minWidth="110.0" />
+                        <ColumnConstraints minWidth="200.0" />
                         <ColumnConstraints minWidth="190.0" />
                         <ColumnConstraints />
                     </columnConstraints>
                     <children>
                         <Label styleClass="resumen-total" text="Matrícula" GridPane.rowIndex="0" />
                         <Label fx:id="lblMatricula" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                        <Label styleClass="resumen-total" text="Tipo" GridPane.rowIndex="1" />
-                        <Label fx:id="lblTipo" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                        <Label styleClass="resumen-total" text="Fecha de matriculación" GridPane.rowIndex="2" />
-                        <Label fx:id="lblFecha" GridPane.columnIndex="1" GridPane.rowIndex="2" />
-                        <Label styleClass="resumen-total" text="Propietario" GridPane.rowIndex="3" />
-                        <Label fx:id="lblPropietario" GridPane.columnIndex="1" GridPane.rowIndex="3" />
-                        <Label styleClass="resumen-total" text="Teléfono" GridPane.rowIndex="4" />
-                        <Label fx:id="lblTelefono" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                        <Label styleClass="resumen-total" text="Tipo" GridPane.columnIndex="2" GridPane.rowIndex="0" />
+                        <Label fx:id="lblTipo" GridPane.columnIndex="3" GridPane.rowIndex="0" />
+                        <Label styleClass="resumen-total" text="Propietario" GridPane.rowIndex="1" />
+                        <Label fx:id="lblPropietario" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                        <Label styleClass="resumen-total" text="Fecha de matriculación" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                        <Label fx:id="lblFecha" GridPane.columnIndex="3" GridPane.rowIndex="1" />
+                        <Label styleClass="resumen-total" text="Teléfono" GridPane.rowIndex="2" />
+                        <Label fx:id="lblTelefono" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                     </children>
                 </GridPane>
-                <Label styleClass="subtitulo" text="Historial de reparaciones" />
-                <TableView fx:id="tablaReparaciones" VBox.vgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="20.0">
+                    <children>
+                        <Label styleClass="subtitulo" text="Historial de reparaciones" />
+                        <Pane HBox.hgrow="ALWAYS" />
+                        <Label fx:id="lblNumReparaciones" styleClass="subtitulo" />
+                        <Label fx:id="lblCosteTotal" styleClass="subtitulo" />
+                    </children>
+                </HBox>
+                <TableView fx:id="tablaReparaciones" minHeight="150.0" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="cFecha" sortable="false" text="Fecha" />
                         <TableColumn fx:id="cMotivo" sortable="false" text="Motivo" />
@@ -53,12 +63,6 @@
                         <Label text="Este vehículo no tiene reparaciones" />
                     </placeholder>
                 </TableView>
-                <HBox alignment="CENTER_LEFT" spacing="25.0" styleClass="resumen">
-                    <children>
-                        <Label fx:id="lblNumReparaciones" />
-                        <Label fx:id="lblCosteTotal" styleClass="resumen-total" />
-                    </children>
-                </HBox>
                 <Label styleClass="subtitulo" text="Registrar reparación" />
                 <HBox alignment="CENTER_LEFT" spacing="10.0">
                     <children>
